@@ -1,0 +1,7 @@
+{
+  "name": "NariyalTrack",
+  "description": "Production-ready coconut distribution management system with GPS tracking, WhatsApp integration, and inventory management.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

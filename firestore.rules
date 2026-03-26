@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: shops
+    // Fields: name (string), phone (string), address (string), latitude (number), longitude (number), createdAt (timestamp)
+    //
+    // Collection: orders
+    // Fields: shopId (string), shopName (string), quantity (int), price (number), status (string), deliveryBoy (string), createdAt (timestamp), updatedAt (timestamp)
+    //
+    // Collection: inventory/current
+    // Fields: totalStock (int), lowStockThreshold (int), lastUpdated (timestamp)
+    //
+    // Collection: stock_logs
+    // Fields: change (int), reason (string), timestamp (timestamp)
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || 
+         (request.auth.token.email == "shaikhahsan5221@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidShop(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15 &&
+             data.address is string && data.address.size() > 0 &&
+             data.latitude is number && data.longitude is number;
+    }
+
+    function isValidOrder(data) {
+      return data.shopId is string &&
+             data.quantity is int && data.quantity > 0 &&
+             data.price is number && data.price >= 0 &&
+             data.status in ['pending', 'assigned', 'out_for_delivery', 'delivered'] &&
+             data.paymentStatus in ['paid', 'pending', 'partial'];
+    }
+
+    function isValidInventory(data) {
+      return data.totalStock is int && data.totalStock >= 0 &&
+             data.lowStockThreshold is int && data.lowStockThreshold >= 0;
+    }
+
+    match /shops/{shopId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && isValidShop(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidOrder(request.resource.data);
+      allow update: if isAuthenticated() && isValidOrder(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /inventory/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isValidInventory(request.resource.data);
+    }
+
+    match /stock_logs/{logId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

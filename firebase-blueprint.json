@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "Shop": {
+      "title": "Shop",
+      "description": "A coconut shop in the distribution network.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Shop name" },
+        "phone": { "type": "string", "description": "Shop phone number" },
+        "address": { "type": "string", "description": "Shop address" },
+        "latitude": { "type": "number", "description": "GPS latitude" },
+        "longitude": { "type": "number", "description": "GPS longitude" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["name", "phone", "address", "latitude", "longitude"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A coconut delivery order.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string", "description": "ID of the shop" },
+        "shopName": { "type": "string", "description": "Name of the shop" },
+        "quantity": { "type": "integer", "description": "Number of coconuts" },
+        "price": { "type": "number", "description": "Total price" },
+        "status": { "type": "string", "enum": ["pending", "assigned", "out_for_delivery", "delivered"], "description": "Order status" },
+        "paymentStatus": { "type": "string", "enum": ["paid", "pending", "partial"], "description": "Payment status" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "upi"], "description": "Payment method" },
+        "deliveryBoy": { "type": "string", "description": "Name of assigned delivery boy" },
+        "deliveryBoyPhone": { "type": "string", "description": "Phone of assigned delivery boy" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Order creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp" }
+      },
+      "required": ["shopId", "quantity", "price", "status", "paymentStatus", "createdAt"]
+    },
+    "Inventory": {
+      "title": "Inventory",
+      "description": "Current coconut stock level.",
+      "type": "object",
+      "properties": {
+        "totalStock": { "type": "integer", "description": "Total coconuts in stock" },
+        "lowStockThreshold": { "type": "integer", "description": "Threshold for low stock warning" },
+        "lastUpdated": { "type": "string", "format": "date-time", "description": "Last stock update" }
+      },
+      "required": ["totalStock", "lowStockThreshold"]
+    },
+    "StockLog": {
+      "title": "StockLog",
+      "description": "History of stock changes.",
+      "type": "object",
+      "properties": {
+        "change": { "type": "integer", "description": "Amount added (+) or removed (-)" },
+        "reason": { "type": "string", "description": "Reason for stock change (e.g., 'New Stock', 'Order #123')" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the change occurred" }
+      },
+      "required": ["change", "reason", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/shops": { "schema": "Shop", "description": "Collection of shops" },
+    "/orders": { "schema": "Order", "description": "Collection of orders" },
+    "/inventory/current": { "schema": "Inventory", "description": "Single document for current stock" },
+    "/stock_logs": { "schema": "StockLog", "description": "History of stock changes" }
+  }
+}
